@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -39,20 +40,26 @@ public class TopicoController {
 
     @Transactional
     @PutMapping("/{id}")
-    public void actualizar(@PathVariable Long id, @RequestBody @Valid DatosActualizacionTopico datos) {
+    public ResponseEntity<DatosTopico> actualizar(@PathVariable Long id, @RequestBody @Valid DatosActualizacionTopico datos) {
+
         var optionalTopico = repositorio.findById(id);
+
         if (!optionalTopico.isPresent()) {
             throw new ValidationException("Tópico no existe");
         }
+
         var topico = optionalTopico.get();
+
         // si cambian los datos validar duplicado:
         if (!topico.getTitulo().equals(datos.titulo()) ||
                 !topico.getMensaje().equals(datos.mensaje())) {
+
             if (repositorio.existsByTituloAndMensaje(datos.titulo(), datos.mensaje())) {
                 throw new ValidationException("Tópico duplicado");
             }
         }
         topico.actualizarInformaciones(datos);
+        return ResponseEntity.ok(new DatosTopico(topico));
     }
 
     @Transactional

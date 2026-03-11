@@ -1,4 +1,4 @@
 package aluracursos.forohub.api.infra.security;
 
-public record DatosTokenJWT() {
+public record DatosTokenJWT(String token) {
 }
